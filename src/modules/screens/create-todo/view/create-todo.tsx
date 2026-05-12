@@ -1,4 +1,4 @@
-import { FlatList, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, FlatList, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { styles } from "../styles";
 import { useEffect, useState } from "react";
@@ -17,10 +17,32 @@ export default function CreateTodo() {
     console.log("Current todos:", todos);
     console.log("Storage content:", storage.getString("todos"));
 
-    // Load todos on screen open
-    useEffect(() => {
+     useEffect(() => {
         loadTodos();
     }, []);
+
+    const deleteTodo = (id: string) => {
+
+        Alert.alert(
+            "Delete To-Do",
+            "Are you sure you want to delete this to-do?",
+            [
+                {
+                    text: "Cancel",
+                    style: "cancel"
+                },
+                {
+                    text: "Delete",
+                    style: "destructive",
+                    onPress: () => {
+                        const filteredTodos = todos.filter(todo => todo.id !== id);
+                        setTodos(filteredTodos);
+                        storage.set("todos", JSON.stringify(filteredTodos));
+                    }
+                }
+            ]
+        );
+    };
 
     const loadTodos = () => {
         const data = storage.getString("todos");
@@ -66,7 +88,7 @@ export default function CreateTodo() {
             </TouchableOpacity>
 
             <FlatList
-            style={{ marginTop: 20 }}
+            style={{ marginTop: 20, }}
                 data={todos}
                 keyExtractor={(item) => item.id}
                 renderItem={({ item }) => (
@@ -76,11 +98,7 @@ export default function CreateTodo() {
                         {item.text}
                     </Text>
                     <TouchableOpacity
-                        onPress={() => {
-                            const filteredTodos = todos.filter(todo => todo.id !== item.id);
-                            setTodos(filteredTodos);
-                            storage.set("todos", JSON.stringify(filteredTodos));
-                        }}>
+                        onPress={() => deleteTodo(item.id)}>
                             <Text style={{ color: "red", marginLeft: 10, padding: 5, backgroundColor: "lightgrey", borderRadius: 5 }}>
                                 Delete
                             </Text>
